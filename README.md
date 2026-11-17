@@ -11,7 +11,7 @@
 
 ## About me
 
-I'm **Echo (Xueqin Tian)**. I used to be a teacher and worked on education products. I'm doing a master's in Strategic Information Systems Management at Stockholm University, with an exchange in Spain studying Data Science, and I'm moving into product management. This repository is my record of one PM course: what our team built, how we worked, and what I learned along the way.
+I'm **Echo (Xueqin Tian)**. I used to be a teacher and worked on education products. I have a master's in Strategic Information Systems Management from Stockholm University, including an exchange in Spain where I studied Data Science. Now I'm moving into product management. This repository is my record of one PM course: what our team built, how we worked, and what I learned along the way.
 
 ## The course
 
