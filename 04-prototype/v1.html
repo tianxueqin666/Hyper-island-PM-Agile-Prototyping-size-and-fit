@@ -1,0 +1,930 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Size &amp; Fit App Prototype</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: a phone you can tap through, with a tester's notebook beside it (stacked below on phones). */
+:root{
+  --page:#EEEBF3; --phone:#16121F; --screen:#FFFFFF; --sunk:#F5F3F8; --ink:#1B1530; --muted:#6A6378; --line:#E3DEEA;
+  --accent:#D9338A; --accent-soft:#FCE4F0; --on-accent:#FFFFFF;
+  --tape:#F4C33F; --tape-ink:#3A2C00; --blue:#2F6FE0; --blue-soft:#E3ECFC;
+  --good:#1B8A4F; --good-soft:#E0F4E8; --warn:#A86200; --warn-soft:#FFF0D6; --bad:#C23A3A; --bad-soft:#FBE4E4;
+  --shadow:0 30px 60px -30px rgba(27,21,48,.45);
+  --f-display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --f-body:"Figtree", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --page:#0F0D14; --phone:#000000; --screen:#1B1824; --sunk:#24202F; --ink:#EEEAF6; --muted:#A39CB2; --line:#353042;
+  --accent:#FF6CB4; --accent-soft:#3A1D2D; --on-accent:#1B0B14;
+  --tape:#E9B935; --tape-ink:#2A2000; --blue:#7AA8FF; --blue-soft:#1E2A44;
+  --good:#5BD08F; --good-soft:#163024; --warn:#F2AE4B; --warn-soft:#3A2A12; --bad:#FF8484; --bad-soft:#3D1C1F;
+  --shadow:0 30px 60px -30px rgba(0,0,0,.8); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --page:#0F0D14; --phone:#000000; --screen:#1B1824; --sunk:#24202F; --ink:#EEEAF6; --muted:#A39CB2; --line:#353042;
+  --accent:#FF6CB4; --accent-soft:#3A1D2D; --on-accent:#1B0B14;
+  --tape:#E9B935; --tape-ink:#2A2000; --blue:#7AA8FF; --blue-soft:#1E2A44;
+  --good:#5BD08F; --good-soft:#163024; --warn:#F2AE4B; --warn-soft:#3A2A12; --bad:#FF8484; --bad-soft:#3D1C1F;
+  --shadow:0 30px 60px -30px rgba(0,0,0,.8); color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.stage{display:flex;gap:40px;justify-content:center;align-items:flex-start;max-width:1120px;margin:0 auto}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+
+/* ---------- phone ---------- */
+.phone{flex:0 0 auto;width:390px;height:800px;background:var(--phone);border-radius:52px;padding:12px;box-shadow:var(--shadow);position:sticky;top:max(16px,env(safe-area-inset-top,0px))}
+.screen{position:relative;height:100%;background:var(--screen);border-radius:41px;overflow:hidden;display:flex;flex-direction:column}
+.statusbar{display:flex;justify-content:space-between;align-items:center;padding:14px 28px 6px;font-size:13px;font-weight:600;flex:0 0 auto}
+.statusbar .notch{width:110px;height:26px;background:var(--phone);border-radius:20px}
+.view{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;padding:8px 20px 20px;display:flex;flex-direction:column;gap:16px;scrollbar-width:none}
+.view::-webkit-scrollbar{display:none}
+.view.has-tabs{padding-bottom:12px}
+.tabbar{flex:0 0 auto;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);padding:8px 8px 20px;background:var(--screen)}
+.tabbar button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--muted);padding:6px 0;border-radius:12px}
+.tabbar button[aria-current="true"]{color:var(--accent)}
+.tabbar svg{width:24px;height:24px}
+
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+.h1{font-size:28px;line-height:1.08;font-weight:800}
+.h2{font-size:21px;line-height:1.15;font-weight:700}
+.h3{font-size:16px;font-weight:700}
+p{margin:0}
+.sub{color:var(--muted);font-size:14.5px}
+.eyebrow{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.row{display:flex;gap:10px;align-items:center}
+.col{display:flex;flex-direction:column;gap:10px}
+.spacer{flex:1}
+
+.btn{border:0;border-radius:16px;padding:14px 18px;font-weight:700;font-size:15.5px;background:var(--ink);color:var(--screen);width:100%;display:flex;justify-content:center;align-items:center;gap:8px}
+.btn.accent{background:var(--accent);color:var(--on-accent)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.link{background:none;color:var(--muted);padding:8px;font-weight:600;font-size:14px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.small{width:auto;padding:9px 14px;font-size:14px;border-radius:12px}
+.back{background:none;border:0;padding:6px 8px 6px 0;font-weight:600;color:var(--muted);display:inline-flex;align-items:center;gap:4px;font-size:14px}
+
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:13px;font-weight:600;color:var(--muted)}
+.field input,.field select{border:1.5px solid var(--line);background:var(--sunk);border-radius:14px;padding:12px 14px;width:100%;min-width:0}
+.field input:focus,.field select:focus{border-color:var(--accent);outline:none}
+.unit{position:relative}
+.unit input{padding-right:46px}
+.unit span{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-family:var(--f-mono);font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--sunk);color:var(--muted)}
+.tag.blue{background:var(--blue-soft);color:var(--blue)}
+.tag.pink{background:var(--accent-soft);color:var(--accent)}
+.tag.good{background:var(--good-soft);color:var(--good)}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--screen);border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px}
+.chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+
+.card{background:var(--sunk);border-radius:20px;padding:16px}
+.card.line{background:var(--screen);border:1.5px solid var(--line)}
+.tip{background:var(--blue-soft);color:var(--ink);border-radius:16px;padding:12px 14px;font-size:13.5px;display:flex;gap:10px}
+.tip b{color:var(--blue)}
+
+/* tape measure: the profile accuracy bar */
+.tape{position:relative;height:30px;border-radius:6px;background:var(--sunk);overflow:hidden;border:1px solid var(--line)}
+.tape .fill{position:absolute;inset:0 auto 0 0;background:var(--tape);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.tape .ticks{position:absolute;inset:0;background:
+  repeating-linear-gradient(90deg,transparent 0 calc(10% - 1.5px),color-mix(in srgb,var(--ink) 55%,transparent) calc(10% - 1.5px) 10%) bottom/100% 12px no-repeat,
+  repeating-linear-gradient(90deg,transparent 0 calc(2% - 1px),color-mix(in srgb,var(--ink) 30%,transparent) calc(2% - 1px) 2%) bottom/100% 6px no-repeat}
+.tape .lab{position:absolute;left:10px;top:4px;font-family:var(--f-mono);font-size:11.5px;font-weight:600;color:var(--tape-ink)}
+.tape-row{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)}
+.tape-row b{color:var(--ink);font-family:var(--f-mono)}
+
+.stepper{display:flex;gap:5px}
+.stepper i{flex:1;height:4px;border-radius:4px;background:var(--line)}
+.stepper i.req{background:color-mix(in srgb,var(--accent) 35%,var(--line))}
+.stepper i.on{background:var(--accent)}
+.stepper i.opt.on{background:var(--blue)}
+
+.method{display:flex;gap:14px;align-items:center;text-align:left;width:100%;border:1.5px solid var(--line);background:var(--screen);border-radius:18px;padding:14px}
+.method[aria-pressed="true"]{border-color:var(--ink)}
+.method .ic{flex:0 0 44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.method .ic svg{width:22px;height:22px}
+.method b{display:block;font-size:15px}
+.method span{font-size:13px;color:var(--muted)}
+.sample{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:0;background:var(--sunk);border-radius:14px;padding:10px 12px}
+.sample .thumb{flex:0 0 44px;height:44px;border-radius:10px;background:var(--screen);display:grid;place-items:center}
+.sample .thumb svg{width:34px;height:34px}
+.sample b{display:block;font-size:14px}
+.sample span{font-size:12.5px;color:var(--muted);word-break:break-all}
+.blurred svg{filter:blur(2.2px)}
+
+.proc{display:flex;flex-direction:column;gap:14px;margin-top:6px}
+.proc li{list-style:none;display:flex;gap:12px;align-items:center;font-weight:600;color:var(--muted)}
+.proc ul{margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.proc .dot{flex:0 0 26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:13px}
+.proc li.done{color:var(--ink)} .proc li.done .dot{background:var(--blue);border-color:var(--blue);color:var(--screen)}
+.proc li.now{color:var(--ink)} .proc li.now .dot{border-color:var(--blue);border-top-color:transparent;animation:spin .8s linear infinite}
+.proc li.fail .dot{background:var(--bad);border-color:var(--bad);color:var(--screen)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.item-head{display:flex;gap:14px;align-items:center}
+.item-img{flex:0 0 76px;height:76px;border-radius:18px;background:var(--sunk);display:grid;place-items:center}
+.item-img svg{width:58px;height:58px}
+.sizes{display:flex;flex-direction:column;gap:10px}
+.size{border-radius:16px;border:1.5px solid var(--line);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.size.best{border-color:var(--good);background:var(--good-soft);padding:16px}
+.size .top{display:flex;justify-content:space-between;align-items:baseline}
+.size .nm{font-family:var(--f-display);font-weight:700;font-size:17px}
+.size.best .nm{font-size:26px}
+.size .pc{font-family:var(--f-mono);font-weight:600}
+.size.best .pc{font-size:20px;color:var(--good)}
+.bar{height:6px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--muted);border-radius:6px;transition:width .4s}
+.size.best .bar i{background:var(--good)}
+.why{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.tune-labels{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-weight:600}
+
+.err-ic{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:var(--warn-soft);color:var(--warn)}
+.err-ic svg{width:32px;height:32px}
+
+.toast{position:absolute;left:16px;right:16px;bottom:96px;background:var(--ink);color:var(--screen);padding:12px 16px;border-radius:14px;font-size:14px;font-weight:600;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none;z-index:20}
+.toast.show{opacity:1;transform:none}
+.sheet-bg{position:absolute;inset:0;background:rgba(10,8,16,.45);z-index:10;display:flex;align-items:flex-end}
+.sheet{background:var(--screen);width:100%;border-radius:28px 28px 0 0;padding:20px 20px 28px;display:flex;flex-direction:column;gap:14px;max-height:85%;overflow:auto}
+.grab{width:40px;height:5px;border-radius:5px;background:var(--line);align-self:center}
+
+/* external shop app mock */
+.ext{background:var(--sunk);border-radius:20px;overflow:hidden}
+.ext .bar-top{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;font-weight:800;font-family:var(--f-display);letter-spacing:.02em}
+.ext .hero{height:220px;display:grid;place-items:center;background:var(--screen)}
+.ext .hero svg{width:150px;height:150px}
+.share-row{display:flex;gap:14px;overflow-x:auto;padding-bottom:4px}
+.share-app{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;background:none;border:0;width:68px}
+.share-app i{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-style:normal;font-weight:800;background:var(--sunk);color:var(--muted)}
+.share-app.us i{background:var(--accent);color:var(--on-accent)}
+
+/* fitting room */
+.rail{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.garm{flex:0 0 92px;border:1.5px solid var(--line);background:var(--screen);border-radius:16px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative}
+.garm[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.garm svg{width:56px;height:56px}
+.garm small{font-size:11.5px;line-height:1.2;text-align:center;color:var(--muted)}
+.garm .more{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:8px;border:0;background:var(--sunk);font-weight:800;line-height:1;color:var(--muted)}
+.outfit-stage{background:var(--sunk);border-radius:22px;min-height:250px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:6px;place-items:center;padding:14px;position:relative}
+.outfit-stage .slot{width:100%;min-height:104px;border:1.5px dashed var(--line);border-radius:16px;display:grid;place-items:center;text-align:center;font-size:12px;color:var(--muted);padding:6px}
+.outfit-stage .slot.full{border-style:solid;border-color:transparent;background:var(--screen);animation:pop .3s cubic-bezier(.2,1.4,.4,1)}
+.outfit-stage .slot svg{width:70px;height:70px}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+
+/* styles */
+.feed{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.post{border:0;padding:0;background:none;text-align:left;display:flex;flex-direction:column;gap:6px}
+.post .pic{aspect-ratio:3/4;max-width:100%;border-radius:18px;display:grid;place-items:center;position:relative;overflow:hidden}
+.post .pic svg{width:60%}
+.post b{font-size:13.5px}
+.post span{font-size:12px;color:var(--muted)}
+.look-item{display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:12px}
+.look-item:last-child{border-bottom:0}
+.look-item .thumb{flex:0 0 52px;height:52px;border-radius:12px;background:var(--sunk);display:grid;place-items:center}
+.look-item .thumb svg{width:40px;height:40px}
+.look-item .meta{flex:1;min-width:0;font-size:13px;color:var(--muted)}
+.look-item .meta b{display:block;color:var(--ink);font-size:14px}
+.yoursize{border:0;background:var(--good-soft);color:var(--good);font-weight:700;font-size:12.5px;padding:7px 10px;border-radius:10px;white-space:nowrap}
+
+.ring{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;border:0;
+  background:conic-gradient(var(--tape) calc(var(--p)*1%),var(--line) 0);position:relative}
+.ring::before{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--screen)}
+.ring span{position:relative}
+.app-head{display:flex;justify-content:space-between;align-items:center}
+.brandmark{display:flex;align-items:center;gap:8px;font-family:var(--f-display);font-weight:800;font-size:18px}
+.brandmark i{width:28px;height:28px;border-radius:9px;background:var(--accent);display:grid;place-items:center;color:var(--on-accent);font-style:normal;font-size:10.5px;letter-spacing:-.02em}
+.recent{display:flex;gap:12px;align-items:center;border:0;background:none;padding:6px 0;text-align:left;width:100%}
+.recent .thumb{flex:0 0 44px;height:44px;border-radius:12px;background:var(--sunk);display:grid;place-items:center}
+.recent .thumb svg{width:34px;height:34px}
+.recent .meta{flex:1;min-width:0;font-size:13px;color:var(--muted)}
+.recent .meta b{display:block;color:var(--ink);font-size:14px}
+
+.scanbox{position:relative;height:300px;border-radius:24px;background:var(--sunk);display:grid;place-items:center;overflow:hidden}
+.scanbox svg{height:250px}
+.scanline{position:absolute;left:0;right:0;height:3px;background:var(--accent);box-shadow:0 0 18px var(--accent);animation:scan 1.1s ease-in-out infinite alternate}
+@keyframes scan{from{top:8%}to{top:92%}}
+.mlabel{position:absolute;font-family:var(--f-mono);font-size:11px;background:var(--screen);padding:2px 6px;border-radius:6px;border:1px solid var(--line)}
+
+/* ---------- tester notebook ---------- */
+.notebook{flex:1 1 0;min-width:0;max-width:560px;display:flex;flex-direction:column;gap:22px}
+.nb-head{display:flex;flex-direction:column;gap:8px}
+.nb-head .h1{font-size:38px}
+.nb-head .ver{font-family:var(--f-mono);font-size:12.5px;color:var(--muted)}
+.nb-sec{display:flex;flex-direction:column;gap:12px}
+.nb-sec > h2{font-size:19px;font-weight:700}
+.task{background:var(--screen);border:1.5px solid var(--line);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.task.active{border-color:var(--accent)}
+.task.done{border-color:var(--good)}
+.task .t-top{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.task .t-n{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.task p{font-size:14.5px}
+.task .goal{font-size:13px;color:var(--muted)}
+.task .live{font-family:var(--f-mono);font-size:13px;display:flex;gap:14px;flex-wrap:wrap}
+.rate{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px}
+.rate button{width:34px;height:34px;border-radius:10px;border:1.5px solid var(--line);background:var(--screen);font-weight:700}
+.rate button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--screen)}
+.seg button{border:0;background:none;padding:8px 12px;font-weight:600;font-size:13.5px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--screen)}
+.res-wrap{overflow-x:auto;border:1.5px solid var(--line);border-radius:14px;background:var(--screen)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.log{font-family:var(--f-mono);font-size:12px;color:var(--muted);max-height:140px;overflow:auto;background:var(--screen);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+.notes{font-size:14px;display:flex;flex-direction:column;gap:8px;margin:0;padding-left:18px}
+.notes li b{font-weight:700}
+
+@media (max-width:860px){
+  .stage{flex-direction:column;align-items:center;gap:28px}
+  .phone{position:relative;top:0}
+  .notebook{max-width:100%;width:100%}
+}
+@media (max-width:440px){
+  body{padding-block:8px}
+  .phone{width:100%;height:min(800px,calc(100dvh - 16px));padding:6px;border-radius:34px}
+  .screen{border-radius:28px}
+  .statusbar .notch{width:84px}
+  .nb-head .h1{font-size:30px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="stage">
+  <div class="phone" aria-label="Size &amp; Fit App prototype">
+    <div class="screen" id="screen">
+      <div class="statusbar"><span class="mono">9:41</span><span class="notch"></span><span class="mono">5G ▮▮▮</span></div>
+      <div class="view" id="view"></div>
+      <nav class="tabbar" id="tabbar" hidden></nav>
+      <div class="toast" id="toast" role="status"></div>
+      <div id="sheet"></div>
+    </div>
+  </div>
+
+  <section class="notebook" aria-label="Test guide">
+    <div class="nb-head">
+      <span class="eyebrow">Group 3 · Agile Making &amp; Prototyping</span>
+      <h1 class="h1">Size &amp; Fit App</h1>
+      <span class="ver">Mid-fidelity prototype · v0.1, iteration 1 · built from the concept brief and user flows</span>
+      <p class="sub">Tap through the phone. Flow 1 (first app usage) starts on the log-in screen; Flow 2 (Size Wizard) is the first tab. Nothing is sent anywhere, and the camera is never used.</p>
+    </div>
+
+    <div class="nb-sec">
+      <h2>Test tasks</h2>
+      <p class="sub">Start a task, hand over the phone, and the timer and tap count run until the task is done. Each goal is the measurable outcome the group is testing against.</p>
+      <div id="tasks" class="col" style="gap:12px"></div>
+    </div>
+
+    <div class="nb-sec">
+      <h2>Open question under test</h2>
+      <p class="sub">The user flows ask whether onboarding needs one intro guide after screen 2 or a guide on each screen. Switch before a session to compare the two with different testers.</p>
+      <div class="row" style="flex-wrap:wrap">
+        <div class="seg" role="group" aria-label="Guide variant">
+          <button id="varA" data-v="A">A · One intro guide</button>
+          <button id="varB" data-v="B">B · Tip on each screen</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="nb-sec">
+      <h2>Results</h2>
+      <div class="res-wrap"><table id="results"><thead><tr><th>Task</th><th>Variant</th><th>Time</th><th>Taps</th><th>Rating</th><th>Notes</th></tr></thead><tbody></tbody></table></div>
+      <div class="row" style="flex-wrap:wrap">
+        <button class="btn small" id="copyRes">Copy results</button>
+        <button class="btn small ghost" id="clearRes">Clear results</button>
+        <button class="btn small ghost" id="resetProto">Reset prototype</button>
+      </div>
+      <p class="sub" style="font-size:13px">Results stay in this browser only. Copy them into the group's sheet or FigJam after each session.</p>
+      <div class="log" id="log" aria-label="Event log"></div>
+    </div>
+
+    <div class="nb-sec">
+      <h2>What this version proposes</h2>
+      <ul class="notes">
+        <li><b>Breaking points get a way out.</b> The flows ask what the user sees when one happens. Here an unreadable link offers a screenshot or typing the details, an unusable screenshot says what to capture, and conflicting data lets the user choose which source to trust.</li>
+        <li><b>Both Flow 2 backlog items are in.</b> The result shows a match percentage for each size with the best drawn largest, and a slider fine-tunes it for a looser or tighter fit than the item's own.</li>
+        <li><b>The tape measure is the profile.</b> Every optional onboarding screen visibly lengthens it, and a short tape lowers the top match percentage, so skipping has a cost the user can see.</li>
+        <li><b>Fitting Room and Styles are lower fidelity.</b> They follow the brief so the app feels whole, but the user flows only cover Flow 1 and Flow 2, so test those first.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- garments ---------- */
+const G = {
+  jeans:'<path d="M18 6h28l4 52H36l-4-32-4 32H14z"/><path d="M18 12h28" stroke="rgba(0,0,0,.25)" stroke-width="2" fill="none"/>',
+  shirt:'<path d="M22 8 10 13 4 40l8 2 5-20v34h30V22l5 20 8-2-6-27-12-5-10 8z"/><path d="M32 16v40" stroke="rgba(0,0,0,.22)" stroke-width="2" fill="none"/>',
+  sweater:'<path d="M22 8 10 13 4 43l8 2 5-22v33h30V23l5 22 8-2-6-30-12-5c-2 3-6 5-10 5s-8-2-10-5z"/><path d="M17 52h30" stroke="rgba(0,0,0,.2)" stroke-width="3" fill="none"/>',
+  tee:'<path d="M22 8 10 14 4 26l9 4 3-6v32h32V24l3 6 9-4-6-12-12-6c-2 4-6 6-10 6s-8-2-10-6z"/>',
+  jacket:'<path d="M22 6 10 12 4 46l8 2 5-24v34h30V24l5 24 8-2-6-34-12-6-10 10z"/><path d="M32 16v42M22 6l6 16M42 6l-6 16" stroke="rgba(0,0,0,.25)" stroke-width="2" fill="none"/>',
+  skirt:'<path d="M20 10h24l9 44H11z"/><path d="M20 16h24" stroke="rgba(0,0,0,.22)" stroke-width="2" fill="none"/>',
+  chinos:'<path d="M19 6h26l3 52H36l-4-30-4 30H16z"/>',
+  blouse:'<path d="M24 8 12 14 6 34l8 3 4-10v29h28V27l4 10 8-3-6-20-12-6c-1 5-4 8-8 8s-7-3-8-8z"/>',
+  sneaker:'<path d="M6 40c0-6 2-14 6-16l10 6 8-4 10 8c6 2 16 3 18 6v6H6z"/>'
+};
+const garm = (type, color) => `<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="${color}">${G[type]}</g></svg>`;
+const icon = {
+  wand:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m4 20 11-11M14 4v3M19 9h3M17.5 5.5l2-2M12 6.5 10.5 5M18.5 12l1.5 1.5"/></svg>',
+  hanger:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7a2 2 0 1 1 2-2c0 1.5-2 2-2 3.5V9L3 16a1.5 1.5 0 0 0 1 2.5h16a1.5 1.5 0 0 0 1-2.5L12 9"/></svg>',
+  sparkle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/></svg>',
+  share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>',
+  link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>',
+  image:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>',
+  alert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 8v5M12 16.5v.5"/><path d="M10.3 3.8 2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 3.8a2 2 0 0 0-3.4 0z" stroke-linejoin="round"/></svg>',
+  scale:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v16M5 20h14M6 8h12M6 8l-3 6a3 3 0 0 0 6 0zM18 8l-3 6a3 3 0 0 0 6 0z" stroke-linejoin="round"/></svg>',
+  chevron:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg>'
+};
+
+/* ---------- items the Size Wizard knows ---------- */
+// order: sizes small to large; best: index matching the example profile; bias nudges it so numbers aren't symmetric.
+const ITEMS = {
+  levis:{brand:"Levi's",model:"501 Original Fit jeans",shop:"Zalando",type:"jeans",color:"#3D5F93",fit:"Regular fit, straight leg",material:"100% cotton denim, no stretch",
+    sizes:["W29 L32","W30 L32","W31 L32","W32 L32"],best:1,bias:.15,source:"link",url:"zalando.se/levis-501-original-fit-jeans",
+    why:["Your waist sits inside W30's range of 76 to 79 cm.","This denim has no stretch, so the app keeps the waist close to your measurement.","People with a profile like yours kept W30 in 8 of 10 orders."]},
+  hm:{brand:"H&M",model:"Oversized poplin shirt",shop:"H&M",type:"shirt",color:"#E9E4D8",fit:"Oversized",material:"100% cotton poplin",
+    sizes:["XS","S","M","L"],best:2,bias:-.1,source:"link",url:"hm.com/se/oversized-poplin-shirt",conflict:true,
+    why:["Your chest measurement points to M on the shop's chart.","214 reviews say it runs large, so S is close behind."]},
+  boutique:{brand:"Atelier Nord",model:"Linen wrap blouse",shop:"Small boutique",type:"blouse",color:"#C9A27E",fit:"Relaxed",material:"100% linen",
+    sizes:["34","36","38","40"],best:2,bias:.2,source:"link",url:"ateliernord-shop.se/p/linen-wrap-blouse?id=88213",fails:"format",
+    why:["The screenshot shows the boutique's own chart: 38 fits a chest of 88 to 92 cm, which matches yours.","Linen has no give, so the app does not size down."]},
+  arket:{brand:"Arket",model:"Wool-blend jumper",shop:"Arket",type:"sweater",color:"#8A9A6B",fit:"Regular fit",material:"60% wool, 40% recycled polyamide",
+    sizes:["XS","S","M","L"],best:2,bias:0,source:"screenshot",
+    why:["Arket's chart puts your chest in M.","Wool blends relax with wear, so M stays the safer pick over L."]},
+  blurry:{source:"screenshot",fails:"screenshot",type:"sweater",color:"#8A8F9A",model:"Photo of a jumper on a hanger"},
+  vinted:{brand:"Acne Studios",model:"Wool coat, second-hand",shop:"Vinted",type:"jacket",color:"#5B4A3F",fit:"Seller's measurements: chest 104 cm, length 98 cm",material:"80% wool",
+    sizes:["44","46","48","50"],best:1,bias:.25,source:"share",ownFormat:"EU 46 (Acne Studios)",
+    why:["The seller measured the coat flat; the chest leaves about 12 cm over your own, which is a regular fit for a coat.","Acne Studios 46 runs about one size larger than most brands' 46."]},
+  styles_jacket:{brand:"Our Legacy",model:"Overshirt in corduroy",shop:"Styles look by @linnea.layers",type:"jacket",color:"#A0673A",fit:"Boxy",material:"100% cotton corduroy",
+    sizes:["44","46","48","50"],best:1,bias:-.2,source:"styles",
+    why:["The creator wears 48 and is 6 cm taller with broader shoulders.","Boxy cut, so 46 still sits loose on you."]}
+};
+const SAMPLE_LINKS = [
+  {id:"levis",label:"Levi's 501 jeans",url:ITEMS.levis.url},
+  {id:"hm",label:"H&M oversized shirt",url:ITEMS.hm.url},
+  {id:"boutique",label:"Small boutique blouse",url:ITEMS.boutique.url}
+];
+
+const BRANDS = {
+  "Levi's":{models:["501 Original","511 Slim","Ribcage Straight"],sizes:["W28 L30","W29 L32","W30 L32","W31 L32","W32 L34"]},
+  "Zara":{models:["Straight-leg jeans","Oversized blazer","Basic T-shirt"],sizes:["XS","S","M","L","XL"]},
+  "H&M":{models:["Slim fit chinos","Relaxed hoodie","Linen shirt"],sizes:["XS","S","M","L","XL"]},
+  "Arket":{models:["Merino crew","Wide trousers","Cotton overshirt"],sizes:["XS","S","M","L"]},
+  "Uniqlo":{models:["Smart ankle pants","Supima tee","Ultra light down"],sizes:["XS","S","M","L","XL"]}
+};
+
+/* ---------- state ---------- */
+const fresh = () => ({
+  screen:"login", tab:"wizard", returnTo:null,
+  profile:{name:"",age:"",height:"",weight:"",waist:"",hips:"",chest:"",inseam:"",shape:null,athletic:null,fit:"Regular"},
+  steps:{basic:false,scan:false,meas:false,questions:false,history:false},
+  scanFrom:false, history:[], hist:{brand:"",model:"",size:"",outcome:"Kept"},
+  method:"link", linkText:"", item:null, tune:0, conflictPick:null, failedFirst:false, origin:null,
+  closet:[{id:"c1",type:"tee",color:"#F1EFEA",name:"White tee",zone:"inner",brand:"Uniqlo",size:"M",paid:149},
+          {id:"c2",type:"sweater",color:"#2E4A62",name:"Navy knit",zone:"mid",brand:"COS",size:"M",paid:890},
+          {id:"c3",type:"jacket",color:"#7A6A4F",name:"Field jacket",zone:"outer",brand:"Arket",size:"M",paid:1490},
+          {id:"c4",type:"chinos",color:"#C8B48E",name:"Beige chinos",zone:"lower",brand:"H&M",size:"W30",paid:399},
+          {id:"c5",type:"skirt",color:"#5C3A55",name:"Midi skirt",zone:"lower",brand:"& Other Stories",size:"36",paid:690}],
+  filter:"all", outfit:{inner:null,mid:null,outer:null,lower:null}, look:null
+});
+let S = fresh();
+let variant = "A";
+try { variant = localStorage.getItem("sf-variant") || "A"; } catch(e) {}
+
+const accuracy = () => {
+  const s = S.steps; return (s.basic?35:0)+(s.scan?20:0)+(s.meas?20:0)+(s.questions?10:0)+(s.history?15:0);
+};
+
+/* ---------- testing ---------- */
+const TASKS = [
+  {id:"T1",title:"Set up your profile so the app can recommend sizes.",goal:"Goal: finish the required screens in under 60 s with no help. Also count how many optional screens people choose to do.",start:"login",doneOn:"onboard_done",q:"How easy was it? (1 hard, 5 easy)"},
+  {id:"T2",title:"You found Levi's 501 jeans in the Zalando app. Find out which size to order.",goal:"Goal: a size in under 45 s and 8 taps or fewer.",start:"app",doneOn:"result:levis",q:"How sure are you this size would fit? (1 not at all, 5 very)"},
+  {id:"T3",title:"Check the size of a linen blouse from a small boutique. If something goes wrong, find another way.",goal:"Goal: 4 of 5 testers reach a size after the link fails.",start:"app",doneOn:"recovered",q:"How easy was it to recover? (1 hard, 5 easy)"},
+  {id:"T4",title:"Put together an outfit with a top and a bottom in the Fitting Room, and save it.",goal:"Goal: saved outfit in under 40 s.",start:"app",doneOn:"outfit_saved",q:"How easy was it? (1 hard, 5 easy)"},
+  {id:"T5",title:"In Styles, find out which size you would need for a jacket someone is wearing.",goal:"Goal: a size in under 30 s, from the look itself.",start:"app",doneOn:"result:styles_jacket",q:"How useful is this? (1 not at all, 5 very)"}
+];
+let active = null; // {id, t0, taps, notes:[]}
+let results = [];
+let pendingRate = null;
+try { results = JSON.parse(localStorage.getItem("sf-results")||"[]"); } catch(e) { results = []; }
+const saveResults = () => { try { localStorage.setItem("sf-results", JSON.stringify(results)); } catch(e) {} };
+const logLines = [];
+function log(msg){
+  const t = new Date().toTimeString().slice(0,8);
+  logLines.unshift(`${t}  ${msg}`); if (logLines.length>40) logLines.pop();
+  $("#log").innerHTML = logLines.map(l=>`<span>${esc(l)}</span>`).join("");
+}
+function emit(ev){
+  log(ev);
+  if (active){
+    if (ev.startsWith("breaking point")) active.notes.push(ev.replace("breaking point: ",""));
+    const task = TASKS.find(t=>t.id===active.id);
+    if (task.doneOn===ev){
+      const secs = (performance.now()-active.t0)/1000;
+      const extra = active.id==="T1" ? `${["scan","meas","questions","history"].filter(k=>S.steps[k]).length} of 4 optional` : "";
+      pendingRate = {task:active.id,variant,time:secs,taps:active.taps,rating:null,notes:[extra,...active.notes].filter(Boolean).join("; ")};
+      active = null; renderTasks();
+    }
+  }
+}
+
+function seedProfile(){
+  // used when a task starts inside the app: an example profile, marked as such in the UI
+  Object.assign(S.profile,{name:"Tester",age:"29",height:"170",weight:"64",waist:"77",hips:"97",chest:"89",inseam:"79",shape:"Hourglass",athletic:"Somewhat",fit:"Regular"});
+  S.steps = {basic:true,scan:false,meas:true,questions:true,history:false};
+  S.example = true;
+}
+function startTask(id){
+  const t = TASKS.find(x=>x.id===id);
+  const keepCloset = S.closet;
+  S = fresh();
+  if (t.start==="app"){ seedProfile(); S.screen="main"; S.tab = id==="T4"?"room":id==="T5"?"styles":"wizard"; }
+  if (id==="T4") S.closet = keepCloset;
+  active = {id,t0:performance.now(),taps:0,notes:[]};
+  pendingRate = null; sheet(""); $("#toast").classList.remove("show");
+  log(`start ${id} (variant ${variant})`);
+  render(); renderTasks();
+}
+
+function renderTasks(){
+  const done = new Set(results.map(r=>r.task));
+  $("#tasks").innerHTML = TASKS.map(t=>{
+    const isActive = active && active.id===t.id;
+    const rate = pendingRate && pendingRate.task===t.id;
+    return `<div class="task ${isActive?"active":""} ${rate?"done":""}">
+      <div class="t-top"><span class="t-n">${t.id}${done.has(t.id)?" · tested":""}</span>
+        ${isActive?`<button class="btn small ghost" data-stop="${t.id}">Stop</button>`:`<button class="btn small ${rate?"ghost":"accent"}" data-start="${t.id}">${done.has(t.id)?"Run again":"Start"}</button>`}</div>
+      <p>${esc(t.title)}</p><p class="goal">${esc(t.goal)}</p>
+      ${isActive?`<div class="live"><span id="liveT">0.0 s</span><span id="liveTaps">${active.taps} taps</span><span>variant ${variant}</span></div>`:""}
+      ${rate?`<div class="live"><span>Done in ${pendingRate.time.toFixed(1)} s</span><span>${pendingRate.taps} taps</span></div>
+        <div class="rate"><span>${esc(t.q)}</span>${[1,2,3,4,5].map(n=>`<button data-rate="${n}" aria-pressed="false">${n}</button>`).join("")}</div>`:""}
+    </div>`;
+  }).join("");
+}
+setInterval(()=>{ if(active){ const el=$("#liveT"); if(el) el.textContent=((performance.now()-active.t0)/1000).toFixed(1)+" s"; } },200);
+
+function renderResults(){
+  $("#results tbody").innerHTML = results.length ? results.map(r=>`<tr><td>${r.task}</td><td>${r.variant}</td><td class="num">${r.time.toFixed(1)} s</td><td class="num">${r.taps}</td><td class="num">${r.rating??"–"}</td><td>${esc(r.notes||"")}</td></tr>`).join("")
+    : `<tr><td colspan="6" style="color:var(--muted)">No sessions yet. Start a task above.</td></tr>`;
+}
+
+$("#tasks").addEventListener("click",e=>{
+  const s=e.target.closest("[data-start]"), st=e.target.closest("[data-stop]"), r=e.target.closest("[data-rate]");
+  if(s) startTask(s.dataset.start);
+  if(st){ log(`stopped ${st.dataset.stop} (not finished)`); results.push({task:st.dataset.stop,variant,time:(performance.now()-active.t0)/1000,taps:active.taps,rating:null,notes:"gave up / stopped"}); active=null; saveResults(); renderResults(); renderTasks(); }
+  if(r && pendingRate){ pendingRate.rating=+r.dataset.rate; results.push(pendingRate); pendingRate=null; saveResults(); renderResults(); renderTasks(); }
+});
+function setVariant(v){ variant=v; try{localStorage.setItem("sf-variant",v);}catch(e){}
+  $("#varA").setAttribute("aria-pressed",v==="A"); $("#varB").setAttribute("aria-pressed",v==="B"); render(); renderTasks(); }
+$("#varA").onclick=()=>setVariant("A"); $("#varB").onclick=()=>setVariant("B");
+$("#copyRes").onclick=async()=>{
+  const txt = ["Task\tVariant\tTime (s)\tTaps\tRating\tNotes",...results.map(r=>`${r.task}\t${r.variant}\t${r.time.toFixed(1)}\t${r.taps}\t${r.rating??""}\t${r.notes||""}`)].join("\n");
+  try{ await navigator.clipboard.writeText(txt); $("#copyRes").textContent="Copied"; }
+  catch(e){ const sel=window.getSelection(); const rng=document.createRange(); rng.selectNodeContents($("#results")); sel.removeAllRanges(); sel.addRange(rng); $("#copyRes").textContent="Selected, press copy"; }
+  setTimeout(()=>$("#copyRes").textContent="Copy results",1800);
+};
+$("#clearRes").onclick=()=>{ results=[]; saveResults(); renderResults(); renderTasks(); };
+$("#resetProto").onclick=()=>{ S=fresh(); active=null; pendingRate=null; log("prototype reset"); render(); renderTasks(); };
+
+/* ---------- shared bits ---------- */
+function tape(){
+  const a = accuracy();
+  return `<div class="col" style="gap:6px"><div class="tape-row"><span>Fit profile</span><span><b>${a}%</b> complete</span></div>
+    <div class="tape" role="img" aria-label="Fit profile ${a}% complete"><div class="fill" style="width:${a}%"></div><div class="ticks"></div><span class="lab">${a} cm of 100</span></div></div>`;
+}
+function stepper(n){
+  return `<div class="stepper">${[1,2,3,4,5,6].map(i=>`<i class="${i<=2?"req":"opt"} ${i<=n?"on":""}"></i>`).join("")}</div>`;
+}
+const guideB = text => variant==="B" ? `<div class="tip"><b>Why?</b><span>${text}</span></div>` : "";
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove("show"),2200); }
+function sheet(html){ $("#sheet").innerHTML = html ? `<div class="sheet-bg" data-a="closeSheet"><div class="sheet" data-stop>${`<span class="grab"></span>`+html}</div></div>` : ""; }
+
+/* ---------- screens ---------- */
+const V = {};
+
+V.login = () => `
+  <div class="spacer"></div>
+  <div class="brandmark" style="font-size:22px"><i>S&amp;F</i> Size &amp; Fit</div>
+  <h1 class="h1" style="font-size:38px">One fit profile for every shop.</h1>
+  <p class="sub">Know your size before you order, new or second-hand.</p>
+  <div class="spacer"></div>
+  <div class="col">
+    <button class="btn" data-a="login">Continue with Google</button>
+    <button class="btn ghost" data-a="login">Continue with Apple</button>
+    <button class="btn link" data-a="login">Use email instead</button>
+  </div>`;
+
+V.basic = () => { const p=S.profile; const ok = p.name&&p.age&&p.height&&p.weight;
+  return `${stepper(2)}
+  <div class="col" style="gap:6px"><span class="eyebrow">Screen 2 of 6 · Required</span><h2 class="h2">The basics</h2><p class="sub">This is enough for a first size recommendation.</p></div>
+  ${guideB("Height and weight give a first estimate of your body. Every later step makes it sharper.")}
+  <div class="field"><label for="f-name">Name</label><input id="f-name" data-f="name" value="${esc(p.name)}" placeholder="e.g. Lisen" autocomplete="off"></div>
+  <div class="grid2">
+    <div class="field"><label for="f-age">Age</label><div class="unit"><input id="f-age" data-f="age" inputmode="numeric" value="${esc(p.age)}" placeholder="29"><span>yrs</span></div></div>
+    <div class="field"><label for="f-height">Height</label><div class="unit"><input id="f-height" data-f="height" inputmode="numeric" value="${esc(p.height)}" placeholder="168"><span>cm</span></div></div>
+    <div class="field"><label for="f-weight">Weight</label><div class="unit"><input id="f-weight" data-f="weight" inputmode="numeric" value="${esc(p.weight)}" placeholder="62"><span>kg</span></div></div>
+  </div>
+  <button class="btn link" data-a="fillBasic" style="align-self:flex-start;padding-left:0">Fill with example answers</button>
+  <div class="spacer"></div>
+  <button class="btn accent" data-a="basicDone" id="basicBtn" ${ok?"":"disabled"}>Continue</button>`; };
+
+V.ready = () => {
+  const guide = variant==="A" ? `
+    <div class="card col" style="gap:12px">
+      <span class="eyebrow">Make it sharper · about 3 minutes</span>
+      ${[["AI scan","A photo measures what you can't.","+20"],["Measurements","Waist, hips, chest, inseam if you know them.","+20"],["A few questions","Body shape and how you like clothes to sit.","+10"],["Purchase history","Clothes you kept or sent back, by model.","+15"]]
+        .map(([t,d,n])=>`<div class="row" style="align-items:flex-start"><span class="tag blue mono">${n}</span><div><b style="font-size:14.5px">${t}</b><p class="sub" style="font-size:13.5px">${d}</p></div></div>`).join("")}
+      <p class="sub" style="font-size:13px">Each step you add makes your size matches more certain. You can skip any of them and add them later from your profile.</p>
+    </div>` : `<p class="sub">Four optional steps make your matches more certain. Each one explains itself.</p>`;
+  return `
+  <div class="col" style="gap:6px"><span class="eyebrow">Profile created</span><h1 class="h1">Nice to meet you, ${esc(S.profile.name||"there")}.</h1></div>
+  ${tape()}
+  ${guide}
+  <div class="spacer"></div>
+  <div class="col"><button class="btn accent" data-a="go" data-to="scan">Make my profile sharper</button>
+  <button class="btn ghost" data-a="finishOnboarding">Start using the app</button></div>`;
+};
+
+function optHead(n,title,sub){
+  return `${S.returnTo?"":stepper(n)}
+  <div class="row"><span class="eyebrow">${S.returnTo?"Add to your profile":`Screen ${n} of 6 · Optional`}</span><div class="spacer"></div><button class="btn link" style="width:auto;padding:4px" data-a="skip" data-n="${n}">${S.returnTo?"Cancel":"Skip"}</button></div>
+  <h2 class="h2">${title}</h2><p class="sub">${sub}</p>${tape()}`;
+}
+
+V.scan = () => {
+  const st = S.scanState||"idle";
+  const body = `<svg viewBox="0 0 100 220" aria-hidden="true"><g fill="none" stroke="var(--muted)" stroke-width="2.5" stroke-linejoin="round"><circle cx="50" cy="22" r="14"/><path d="M50 36v4M30 46c6-4 34-4 40 0l8 50-8 2-6-36v52l4 60H58l-8-52-8 52H32l4-60V62l-6 36-8-2z"/></g></svg>`;
+  const labels = st==="done" ? `<span class="mlabel" style="top:22%;left:12%">shoulders 41</span><span class="mlabel" style="top:43%;right:10%">waist ≈ 77</span><span class="mlabel" style="top:55%;left:10%">hips ≈ 97</span><span class="mlabel" style="top:70%;right:14%">inseam ≈ 79</span>`:"";
+  return `${optHead(3,"AI scan","Take a full-length photo, or import one. The app measures what you can't reach.")}
+  ${guideB("A scan fills in measurements most people don't know, like inseam and shoulder width.")}
+  <div class="scanbox">${body}${st==="scanning"?'<div class="scanline"></div>':""}${labels}</div>
+  <p class="sub" style="font-size:12.5px">Prototype: no camera is used. Tapping a button plays a pretend scan.</p>
+  ${st==="done"?`<button class="btn accent" data-a="scanDone">Use these measurements</button>`
+   :`<div class="grid2"><button class="btn" data-a="scan" ${st==="scanning"?"disabled":""}>Take picture</button><button class="btn ghost" data-a="scan" ${st==="scanning"?"disabled":""}>Import one</button></div>`}`;
+};
+
+V.meas = () => { const p=S.profile;
+  const f=(k,l,ph,h)=>`<div class="field"><label for="m-${k}">${l} ${S.scanFrom&&p[k]?'<span class="tag pink">from scan</span>':""}</label><div class="unit"><input id="m-${k}" data-f="${k}" inputmode="decimal" value="${esc(p[k])}" placeholder="${ph}"><span>cm</span></div>${h?`<span class="sub" style="font-size:12px">${h}</span>`:""}</div>`;
+  return `${optHead(4,"Measurements","Enter the ones you know. Leave the rest empty.")}
+  ${guideB("Measurements beat guesses: a brand's size chart can be matched directly against them.")}
+  <div class="grid2">${f("waist","Waist","76","Narrowest point")}${f("hips","Hips","96","Widest point")}${f("chest","Chest","88","Fullest point")}${f("inseam","Inseam","78","Crotch to ankle")}</div>
+  <div class="spacer"></div><button class="btn accent" data-a="measDone">Save measurements</button>`; };
+
+V.questions = () => { const p=S.profile;
+  const grp=(k,label,opts)=>`<div class="col" style="gap:8px"><b style="font-size:14.5px">${label}</b><div class="chips">${opts.map(o=>`<button class="chip" data-a="pick" data-k="${k}" data-v="${o}" aria-pressed="${p[k]===o}">${o}</button>`).join("")}</div></div>`;
+  return `${optHead(5,"A few questions","Quick answers fill the gaps the numbers miss.")}
+  ${guideB("Two people with the same waist can need different sizes. Shape and fit preference explain why.")}
+  ${grp("shape","Body shape",["Straight","Pear","Hourglass","Apple","Inverted triangle"])}
+  ${grp("athletic","How athletic is your build?",["Not really","Somewhat","Very"])}
+  ${grp("fit","How do you like clothes to sit?",["Slim","Regular","Loose"])}
+  <div class="spacer"></div><button class="btn accent" data-a="questionsDone">Save answers</button>`; };
+
+V.history = () => { const h=S.hist; const b=BRANDS[h.brand];
+  return `${optHead(6,"Purchase history","Add clothes you kept or sent back. Model and size matter more than brand.")}
+  ${guideB("A W30 you kept tells the app more than any chart. From v2.0 this list grows on its own as you use your wardrobe.")}
+  <div class="field"><label for="h-brand">Brand</label><select id="h-brand" data-h="brand"><option value="">Choose a brand</option>${Object.keys(BRANDS).map(x=>`<option ${x===h.brand?"selected":""}>${esc(x)}</option>`).join("")}</select></div>
+  <div class="grid2">
+    <div class="field"><label for="h-model">Model</label><select id="h-model" data-h="model" ${b?"":"disabled"}><option value="">Model</option>${b?b.models.map(x=>`<option ${x===h.model?"selected":""}>${esc(x)}</option>`).join(""):""}</select></div>
+    <div class="field"><label for="h-size">Size</label><select id="h-size" data-h="size" ${h.model?"":"disabled"}><option value="">Size</option>${b?b.sizes.map(x=>`<option ${x===h.size?"selected":""}>${esc(x)}</option>`).join(""):""}</select></div>
+  </div>
+  <div class="chips">${["Kept","Too small","Too big"].map(o=>`<button class="chip" data-a="outcome" data-v="${o}" aria-pressed="${h.outcome===o}">${o==="Kept"?"Kept it":"Returned: "+o.toLowerCase()}</button>`).join("")}</div>
+  <button class="btn ghost" data-a="addHist" ${h.size?"":"disabled"}>Add to history</button>
+  ${S.history.length?`<div class="card col" style="gap:8px">${S.history.map(x=>`<div class="row" style="font-size:14px"><b>${esc(x.brand)} ${esc(x.model)}</b><span class="spacer"></span><span class="mono">${esc(x.size)}</span><span class="tag ${x.outcome==="Kept"?"good":"warn"}">${x.outcome==="Kept"?"kept":esc(x.outcome.toLowerCase())}</span></div>`).join("")}</div>`:""}
+  <div class="spacer"></div><button class="btn accent" data-a="historyDone" ${S.history.length?"":"disabled"}>${S.returnTo?"Save":"Finish setup"}</button>`; };
+
+/* ---------- main app ---------- */
+function appHead(title){
+  return `<div class="app-head"><div class="brandmark"><i>S&amp;F</i>${title}</div>
+    <button class="ring" style="--p:${accuracy()}" data-a="go" data-to="profile" aria-label="Your fit profile, ${accuracy()}% complete"><span>${(S.profile.name||"Y")[0].toUpperCase()}</span></button></div>`;
+}
+
+V.main = () => (S.tab==="wizard"?wizardHome():S.tab==="room"?room():styles());
+
+function wizardHome(){
+  const m=S.method;
+  const methods = [["share",icon.share,"Share from another app","Tap share in Zalando, Vinted or H&M"],["link",icon.link,"Paste a link","From any shop's website"],["screenshot",icon.image,"Upload screenshots","Of the product page or size chart"]];
+  let panel="";
+  if(m==="share") panel = `<span class="eyebrow">Pretend you're in another app</span>
+    ${[["levis","Zalando","Levi's 501 jeans"],["vinted","Vinted","Acne Studios wool coat"],["hm","H&M","Oversized poplin shirt"]].map(([id,app,lab])=>`<button class="sample" data-a="openExt" data-id="${id}"><span class="thumb">${garm(ITEMS[id].type,ITEMS[id].color)}</span><span><b>Open ${app}</b><span>${lab}</span></span></button>`).join("")}`;
+  if(m==="link") panel = `<div class="field"><label for="linkIn">Product link</label><input id="linkIn" data-f="link" value="${esc(S.linkText)}" placeholder="https://" autocomplete="off"></div>
+    <span class="eyebrow">Tap to paste an example</span>
+    ${SAMPLE_LINKS.map(l=>`<button class="sample" data-a="pasteLink" data-id="${l.id}"><span class="thumb" style="color:var(--muted)">${icon.link}</span><span><b>${l.label}</b><span>${l.url}</span></span></button>`).join("")}
+    <button class="btn accent" data-a="checkLink" ${S.linkText?"":"disabled"} id="checkBtn">Find my size</button>`;
+  if(m==="screenshot") panel = `<span class="eyebrow">Pick a screenshot from your photos</span>
+    <button class="sample" data-a="shot" data-id="arket"><span class="thumb">${garm("sweater",ITEMS.arket.color)}</span><span><b>Arket product page</b><span>Item name, price and size chart visible</span></span></button>
+    <button class="sample blurred" data-a="shot" data-id="blurry"><span class="thumb">${garm("sweater","#8A8F9A")}</span><span><b>Photo of a jumper</b><span>Taken in a shop, no label</span></span></button>`;
+  const recent = (S.recent||[]).slice(0,3);
+  return `${appHead("Size Wizard")}
+    ${S.example?`<p class="tag warn" style="align-self:flex-start">Example profile loaded for this test</p>`:""}
+    <div class="col" style="gap:4px"><h1 class="h1">Which size should I buy?</h1><p class="sub">Bring in any item, new or second-hand.</p></div>
+    <div class="col">${methods.map(([k,ic,t,d])=>`<button class="method" data-a="method" data-v="${k}" aria-pressed="${m===k}"><span class="ic">${ic}</span><span><b>${t}</b><span>${d}</span></span></button>`).join("")}</div>
+    <div class="col">${panel}</div>
+    ${recent.length?`<div class="col" style="gap:4px"><span class="eyebrow">Recent checks</span>${recent.map(r=>{const it=ITEMS[r.id];return `<button class="recent" data-a="openResult" data-id="${r.id}"><span class="thumb">${garm(it.type,it.color)}</span><span class="meta"><b>${esc(it.brand)} ${esc(it.model)}</b>${esc(r.size)} · ${r.pc}% match</span></button>`}).join("")}</div>`:""}`;
+}
+
+V.ext = () => { const it=ITEMS[S.extId]; const app = it.shop;
+  return `<button class="back" data-a="backMain">${icon.chevron} Back to Size &amp; Fit</button>
+  <div class="ext"><div class="bar-top"><span>${esc(app.toUpperCase())}</span><button class="btn small ghost" data-a="openShare" style="gap:6px">${icon.share.replace("<svg","<svg width='16' height='16'")} Share</button></div>
+  <div class="hero">${garm(it.type,it.color)}</div>
+  <div class="col" style="padding:14px;gap:4px"><b>${esc(it.brand)}</b><span>${esc(it.model)}</span><span class="sub">${it.ownFormat?esc(it.ownFormat)+" · 650 kr":"Select size ▾"}</span></div></div>
+  <p class="sub" style="font-size:12.5px">This screen stands in for the shop's own app. Tap Share to send the item to Size &amp; Fit.</p>`; };
+
+V.processing = () => {
+  const it=ITEMS[S.item]; const st=S.proc||0; const fail=S.procFail;
+  const first = it.source==="screenshot" ? "Reading your screenshot" : it.source==="share" ? "Receiving the item" : "Opening the link";
+  const steps=[first,"Finding the size chart on the web","Building the item profile","Comparing with your fit profile"];
+  return `<div class="spacer"></div>
+  <div class="col" style="gap:6px"><span class="eyebrow">Size Wizard</span><h1 class="h1">Finding your size…</h1></div>
+  <div class="proc"><ul>${steps.map((s,i)=>`<li class="${i<st?"done":i===st?(fail?"fail":"now"):""}"><span class="dot">${i<st?"✓":i===st&&fail?"!":""}</span>${s}</li>`).join("")}</ul></div>
+  <div class="spacer"></div><div class="spacer"></div>`;
+};
+
+V.errFormat = () => `
+  <button class="back" data-a="backMain">${icon.chevron} Size Wizard</button>
+  <span class="err-ic">${icon.alert}</span>
+  <h1 class="h2">We can't read this shop's page</h1>
+  <p class="sub">Some small shops block apps from reading their pages. You can still get a size.</p>
+  <div class="card col" style="gap:4px"><span class="eyebrow">Your link</span><span class="mono" style="font-size:12px;word-break:break-all">${esc(ITEMS[S.item].url||S.linkText)}</span></div>
+  <div class="col">
+    <button class="method" data-a="recoverShot"><span class="ic">${icon.image}</span><span><b>Upload a screenshot instead</b><span>Of the product page and its size chart</span></span></button>
+    <button class="method" data-a="recoverManual"><span class="ic">${icon.link}</span><span><b>Type the details</b><span>Brand, item and the sizes on offer</span></span></button>
+  </div>
+  <div class="spacer"></div><button class="btn ghost" data-a="checkLink">Try the link again</button>`;
+
+V.recoverShot = () => `
+  <button class="back" data-a="backErr">${icon.chevron} Back</button>
+  <h1 class="h2">Pick a screenshot</h1><p class="sub">Include the item name and the size chart if the page has one.</p>
+  <button class="sample" data-a="shotBoutique"><span class="thumb">${garm("blouse",ITEMS.boutique.color)}</span><span><b>Atelier Nord, product page</b><span>Linen wrap blouse, size chart below the photo</span></span></button>`;
+
+V.recoverManual = () => `
+  <button class="back" data-a="backErr">${icon.chevron} Back</button>
+  <h1 class="h2">Tell us about the item</h1>
+  <div class="field"><label for="r-b">Brand or shop</label><input id="r-b" value="Atelier Nord"></div>
+  <div class="field"><label for="r-i">Item</label><input id="r-i" value="Linen wrap blouse"></div>
+  <div class="field"><label for="r-s">Sizes on offer</label><input id="r-s" value="34, 36, 38, 40"></div>
+  <p class="sub" style="font-size:13px">Without a size chart the match is less certain. Adding a screenshot of the chart helps.</p>
+  <div class="spacer"></div><button class="btn accent" data-a="manualGo">Find my size</button>`;
+
+V.errShot = () => `
+  <button class="back" data-a="backMain">${icon.chevron} Size Wizard</button>
+  <span class="err-ic">${icon.image}</span>
+  <h1 class="h2">This photo doesn't show enough</h1>
+  <p class="sub">We couldn't find a brand, an item name or a size label in it.</p>
+  <div class="card col" style="gap:10px"><span class="eyebrow">A good screenshot shows</span>
+    ${["The item's name and brand","The size chart, or the size you'd pick","For second-hand: the label or the seller's measurements"].map(t=>`<div class="row" style="font-size:14px"><span class="tag good">✓</span>${t}</div>`).join("")}</div>
+  <div class="spacer"></div>
+  <button class="btn accent" data-a="method" data-v="screenshot">Choose another screenshot</button>
+  <button class="btn ghost" data-a="method" data-v="link">Paste a link instead</button>`;
+
+V.conflict = () => `
+  <button class="back" data-a="backMain">${icon.chevron} Size Wizard</button>
+  <span class="err-ic" style="background:var(--blue-soft);color:var(--blue)">${icon.scale}</span>
+  <h1 class="h2">The shop and other shoppers disagree</h1>
+  <p class="sub">H&amp;M's size chart and recent reviews point to different sizes for you.</p>
+  <div class="grid2">
+    <div class="card col" style="gap:4px"><span class="eyebrow">Shop's chart</span><b class="h2">M</b><span class="sub" style="font-size:13px">"True to size"</span></div>
+    <div class="card col" style="gap:4px"><span class="eyebrow">214 reviews</span><b class="h2">S</b><span class="sub" style="font-size:13px">"Runs large, size down"</span></div>
+  </div>
+  <p style="font-weight:600">Which should count more?</p>
+  <div class="col">
+    <button class="btn" data-a="pickConflict" data-v="reviews">Go with the reviews</button>
+    <button class="btn ghost" data-a="pickConflict" data-v="shop">Go with the shop's chart</button>
+    <button class="btn link" data-a="pickConflict" data-v="both">Show me both</button>
+  </div>`;
+
+const TUNE=["Much tighter","Tighter","As designed","Looser","Much looser"];
+function sizesHTML(list){
+  return list.slice(0,3).map((x,i)=>`<div class="size ${i===0?"best":""}"><div class="top"><span class="nm">${esc(x.s)}${i===0?' <span class="tag good" style="vertical-align:middle">Best match</span>':""}</span><span class="pc">${x.pc}%</span></div><div class="bar"><i style="width:${x.pc}%"></i></div></div>`).join("");
+}
+function matches(id){
+  const it=ITEMS[id]; const a=accuracy();
+  const pref = {Slim:-.5,Regular:0,Loose:.5}[S.profile.fit]||0;
+  let shift = 0;
+  if(id==="hm"){ shift = S.conflictPick==="reviews"?-1:S.conflictPick==="shop"?0:-.5; }
+  const t = it.best + it.bias + S.tune*.5 + pref*.4 + shift;
+  const cap = 66 + .3*a;
+  return it.sizes.map((s,o)=>({s,pc:Math.max(4,Math.min(97,Math.round(cap-44*Math.abs(o-t))))}))
+    .sort((x,y)=>y.pc-x.pc);
+}
+
+V.result = () => {
+  const id=S.item, it=ITEMS[id], list=matches(id), a=accuracy();
+  const tuneLab = ["Much tighter","Tighter","As designed","Looser","Much looser"][S.tune+2];
+  return `<button class="back" data-a="${S.origin==="styles"?"backLook":"backMain"}">${icon.chevron} ${S.origin==="styles"?"Back to the look":"Size Wizard"}</button>
+  <div class="item-head"><span class="item-img">${garm(it.type,it.color)}</span><div class="col" style="gap:2px;min-width:0"><span class="eyebrow">${esc(it.shop)}</span><b class="h3">${esc(it.brand)}</b><span class="sub">${esc(it.model)}</span></div></div>
+  <div class="row" style="flex-wrap:wrap;gap:6px"><span class="tag">${esc(it.fit)}</span><span class="tag">${esc(it.material)}</span>${id==="hm"?`<span class="tag warn">Mixed signals: ${S.conflictPick==="both"||!S.conflictPick?"showing both":S.conflictPick==="reviews"?"reviews weighed more":"shop chart weighed more"}</span>`:""}${S.manual?`<span class="tag warn">No size chart: estimate</span>`:""}</div>
+  <div class="col" style="gap:4px"><span class="eyebrow">Your size, in ${id==="vinted"?"this coat's own EU sizes":"the shop's own sizes"}</span></div>
+  <div class="sizes" id="sizes">${sizesHTML(list)}</div>
+  <div class="card col" style="gap:8px">
+    <div class="row"><b style="font-size:14.5px">Fine-tune the fit</b><span class="spacer"></span><span class="tag pink" id="tuneLab">${tuneLab}</span></div>
+    <input type="range" id="tune" min="-2" max="2" step="1" value="${S.tune}" aria-label="How you want this item to fit">
+    <div class="tune-labels"><span>Tighter</span><span>As designed</span><span>Looser</span></div>
+  </div>
+  <div class="col" style="gap:8px"><b style="font-size:14.5px" id="whyHead">Why ${esc(list[0].s)}</b><ul class="why">${it.why.map(w=>`<li>${esc(w)}</li>`).join("")}</ul></div>
+  ${a<70?`<button class="tip" style="border:0;text-align:left" data-a="go" data-to="profile"><b>${a}%</b><span>Your fit profile is ${a}% complete. Add ${!S.steps.scan?"a scan":!S.steps.meas?"measurements":"your purchase history"} to raise these matches.</span></button>`:""}
+  <div class="grid2"><button class="btn ghost" data-a="saveRoom">Save to Fitting Room</button><button class="btn accent" data-a="toShop">Buy ${esc(list[0].s)}</button></div>`;
+};
+
+V.profile = () => {
+  const s=S.steps;
+  const rows=[["basic","Basic info","Name, age, height, weight",null],["scan","AI scan","Measured from a photo","scan"],["meas","Measurements","Waist, hips, chest, inseam","meas"],["questions","A few questions","Shape and fit preference","questions"],["history","Purchase history",`${S.history.length} items`,"history"]];
+  return `<button class="back" data-a="backMain">${icon.chevron} Back</button>
+  <div class="col" style="gap:4px"><span class="eyebrow">Your fit profile</span><h1 class="h1">${esc(S.profile.name||"You")}</h1></div>
+  ${tape()}
+  <div class="col">${rows.map(([k,t,d,to])=>`<div class="row card" style="padding:12px 14px"><div style="flex:1;min-width:0"><b style="font-size:14.5px">${t}</b><p class="sub" style="font-size:13px">${d}</p></div>
+    ${s[k]?`<span class="tag good">Added</span>`:`<button class="btn small" data-a="addStep" data-to="${to}">Add</button>`}</div>`).join("")}</div>
+  <div class="card col" style="gap:4px"><span class="eyebrow">Desired fit</span><p style="font-size:14px">You like clothes <b>${esc((S.profile.fit||"Regular").toLowerCase())}</b>. Every result starts from this, and you can fine-tune per item.</p></div>`;
+};
+
+/* fitting room */
+function room(){
+  const zones=[["all","All"],["inner","Inner layer"],["mid","Mid layer"],["outer","Jackets"],["lower","Lower body"]];
+  const items=S.closet.filter(c=>S.filter==="all"||c.zone===S.filter);
+  const o=S.outfit; const count=Object.values(o).filter(Boolean).length;
+  const slot=(z,l)=>{const c=S.closet.find(x=>x.id===o[z]);return `<div class="slot ${c?"full":""}">${c?garm(c.type,c.color):l}</div>`};
+  return `${appHead("Fitting Room")}
+  <div class="col" style="gap:4px"><h1 class="h1">Your closet</h1><p class="sub">Tap clothes to try them together.</p></div>
+  <div class="outfit-stage" aria-label="Outfit">${slot("inner","Inner layer")}${slot("mid","Mid layer")}${slot("outer","Jacket")}${slot("lower","Lower body")}</div>
+  ${count>=2?`<button class="btn accent" data-a="saveOutfit">Save outfit</button>`:`<p class="sub" style="font-size:13px;text-align:center">Pick at least a top and a bottom.</p>`}
+  <div class="chips" style="flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px">${zones.map(([k,l])=>`<button class="chip" style="flex:0 0 auto" data-a="filter" data-v="${k}" aria-pressed="${S.filter===k}">${l}</button>`).join("")}</div>
+  <div class="rail">${items.map(c=>`<div class="garm" role="button" tabindex="0" data-a="wear" data-id="${c.id}" aria-pressed="${o[c.zone]===c.id}">${garm(c.type,c.color)}<small>${esc(c.name)}</small><button class="more" data-a="itemMenu" data-id="${c.id}" aria-label="More about ${esc(c.name)}">⋯</button></div>`).join("")}
+    <button class="garm" data-a="addItem" style="justify-content:center;color:var(--muted)"><span style="font-size:28px;line-height:1">+</span><small>Add item</small></button></div>`;
+}
+
+/* styles */
+const LOOKS=[
+  {id:"l1",by:"@linnea.layers",title:"Corduroy for October",bg:"#E9D9C6",items:[["jacket","#A0673A","Our Legacy","Overshirt in corduroy","100% cotton corduroy","48","styles_jacket"],["tee","#F2F0EA","Uniqlo","Supima crew tee","100% Supima cotton","M",null],["chinos","#4A4A3E","Arket","Wide twill trousers","98% cotton","W31",null]]},
+  {id:"l2",by:"@sofia.secondhand",title:"All second-hand, all fits",bg:"#D7DEE8",items:[["sweater","#3A5A80","COS","Chunky wool jumper","100% wool","S",null],["skirt","#2E2E38","Vintage","Pleated midi skirt","Wool blend","36",null]]},
+  {id:"l3",by:"@noah.fits",title:"Office, but relaxed",bg:"#E3E6D5",items:[["shirt","#F0EDE4","H&M","Oversized poplin shirt","100% cotton poplin","L","hm"],["jeans","#2F4A75","Levi's","501 Original","100% cotton denim","W32 L34","levis"]]},
+  {id:"l4",by:"@amira.wears",title:"Linen, last warm days",bg:"#EADFD3",items:[["blouse","#C9A27E","Atelier Nord","Linen wrap blouse","100% linen","38",null],["skirt","#6E7F5C","& Other Stories","Midi skirt","Viscose","36",null]]}
+];
+function styles(){
+  return `${appHead("Styles")}
+  <div class="col" style="gap:4px"><h1 class="h1">Looks to steal</h1><p class="sub">Outfits from people with a profile like yours.</p></div>
+  <div class="feed">${LOOKS.map(l=>`<button class="post" data-a="openLook" data-id="${l.id}"><span class="pic" style="background:${l.bg}">${garm(l.items[0][0],l.items[0][1])}</span><b>${esc(l.title)}</b><span>${esc(l.by)}</span></button>`).join("")}</div>
+  <p class="sub" style="font-size:12px">Creators and looks are made-up examples.</p>`;
+}
+V.look = () => { const l=LOOKS.find(x=>x.id===S.look);
+  return `<button class="back" data-a="backMain">${icon.chevron} Styles</button>
+  <div class="post" style="pointer-events:none"><span class="pic" style="background:${l.bg};aspect-ratio:4/3">${garm(l.items[0][0],l.items[0][1])}</span></div>
+  <div class="col" style="gap:2px"><h1 class="h2">${esc(l.title)}</h1><span class="sub">${esc(l.by)}</span></div>
+  <div class="col" style="gap:12px"><span class="eyebrow">Shop the look</span>
+  ${l.items.map(([t,c,b,m,mat,sz,link])=>{
+    const yours = link ? matches(link)[0] : null;
+    return `<div class="look-item"><span class="thumb">${garm(t,c)}</span><span class="meta"><b>${esc(b)} · ${esc(m)}</b>${esc(mat)} · they wear ${esc(sz)}</span>
+    ${yours?`<button class="yoursize" data-a="lookSize" data-id="${link}">Your size</button>`:`<button class="yoursize" style="background:var(--sunk);color:var(--muted)" data-a="noData">Your size</button>`}</div>`;}).join("")}</div>`; };
+
+/* ---------- render ---------- */
+function render(){
+  const view=$("#view"); const scr=S.screen;
+  view.innerHTML = V[scr]();
+  view.classList.toggle("has-tabs", scr==="main");
+  const tb=$("#tabbar");
+  tb.hidden = scr!=="main";
+  if(scr==="main") tb.innerHTML=[["wizard",icon.wand,"Size Wizard"],["room",icon.hanger,"Fitting Room"],["styles",icon.sparkle,"Styles"]]
+    .map(([k,ic,l])=>`<button data-a="tab" data-v="${k}" aria-current="${S.tab===k}">${ic}${l}</button>`).join("");
+  $("#varA").setAttribute("aria-pressed",variant==="A"); $("#varB").setAttribute("aria-pressed",variant==="B");
+}
+function go(s){ S.screen=s; render(); $("#view").scrollTop=0; }
+
+function runProcessing(id){
+  S.item=id; S.proc=0; S.procFail=false; S.tune=0; S.manual=false; go("processing");
+  const it=ITEMS[id]; const failAt = it.fails && !S.bypass ? 0 : it.conflict && !S.conflictPick ? 2 : -1;
+  const tick=()=>{
+    if(S.screen!=="processing") return;
+    if(S.proc===failAt){
+      S.procFail=true; render();
+      setTimeout(()=>{
+        if(it.fails==="format"){ S.failedFirst=true; emit("breaking point: format can't be read"); go("errFormat"); }
+        else if(it.fails==="screenshot"){ emit("breaking point: unusable screenshot"); go("errShot"); }
+        else { emit("breaking point: conflicting data"); go("conflict"); }
+      },650); return;
+    }
+    S.proc++; render();
+    if(S.proc>=4){ setTimeout(()=>showResult(id),350); return; }
+    setTimeout(tick,600);
+  };
+  setTimeout(tick,600);
+}
+function showResult(id){
+  S.item=id; S.bypass=false;
+  const best=matches(id)[0];
+  S.recent=[{id,size:best.s,pc:best.pc},...(S.recent||[]).filter(r=>r.id!==id)];
+  go("result");
+  emit(`result:${id}`);
+  if(id==="boutique" && S.failedFirst) emit("recovered");
+}
+
+/* ---------- interactions ---------- */
+const phone=$("#screen");
+phone.addEventListener("click",e=>{
+  if(active){ active.taps++; const lt=$("#liveTaps"); if(lt) lt.textContent=active.taps+" taps"; }
+  const el=e.target.closest("[data-a]"); if(!el) return;
+  if(el.classList.contains("sheet-bg") && e.target.closest(".sheet")) return;
+  const a=el.dataset.a, v=el.dataset.v, id=el.dataset.id;
+  if(el.dataset.a==="itemMenu") e.stopPropagation();
+  switch(a){
+    case "login": go("basic"); break;
+    case "fillBasic": Object.assign(S.profile,{name:"Lisen",age:"36",height:"168",weight:"62"}); render(); break;
+    case "basicDone": S.steps.basic=true; emit("required screens done"); go("ready"); break;
+    case "go": if(el.dataset.to==="profile") S.returnTo=null; go(el.dataset.to); break;
+    case "finishOnboarding": S.screen="main"; S.tab="wizard"; emit("onboard_done"); render(); break;
+    case "skip": {
+      if(S.returnTo){ S.returnTo=null; go("profile"); break; }
+      const n=+el.dataset.n; emit(`skipped screen ${n}`);
+      if(n>=6){ S.screen="main"; emit("onboard_done"); render(); } else go(["","","","meas","questions","history"][n]);
+      break; }
+    case "scan": S.scanState="scanning"; render(); setTimeout(()=>{ if(S.screen==="scan"){ S.scanState="done"; render(); } },1800); break;
+    case "scanDone": S.steps.scan=true; S.scanFrom=true; Object.assign(S.profile,{waist:S.profile.waist||"77",hips:S.profile.hips||"97",inseam:S.profile.inseam||"79"}); next("meas"); break;
+    case "measDone": if(["waist","hips","chest","inseam"].some(k=>S.profile[k])) S.steps.meas=true; next("questions"); break;
+    case "pick": S.profile[el.dataset.k]=v; render(); break;
+    case "questionsDone": if(S.profile.shape||S.profile.athletic) S.steps.questions=true; next("history"); break;
+    case "outcome": S.hist.outcome=v; render(); break;
+    case "addHist": S.history.push({...S.hist}); S.hist={brand:"",model:"",size:"",outcome:"Kept"}; render(); break;
+    case "historyDone": S.steps.history=true; if(S.returnTo){S.returnTo=null; go("profile");} else { S.screen="main"; emit("onboard_done"); render(); } break;
+    case "addStep": S.returnTo="profile"; go(el.dataset.to); break;
+    case "tab": S.tab=v; S.screen="main"; render(); break;
+    case "backMain": S.screen="main"; render(); break;
+    case "method": S.method=v; S.screen="main"; S.tab="wizard"; render(); break;
+    case "pasteLink": S.linkText=ITEMS[id].url; S.linkId=id; render(); break;
+    case "checkLink": { ITEMS.boutique.source="link";
+      const known=SAMPLE_LINKS.find(l=>S.linkText.includes(ITEMS[l.id].url.split("/")[0]));
+      runProcessing(known?known.id:"boutique"); break; }
+    case "shot": runProcessing(id); break;
+    case "openExt": S.extId=id; go("ext"); break;
+    case "openShare": sheet(`<b class="h3">Share to</b><div class="share-row">
+        <button class="share-app"><i>Msg</i>Messages</button><button class="share-app us" data-a="shareUs"><i>S&amp;F</i>Size &amp; Fit</button>
+        <button class="share-app"><i>WA</i>WhatsApp</button><button class="share-app"><i>✉</i>Mail</button></div>
+        <button class="btn ghost" data-a="closeSheet">Cancel</button>`); break;
+    case "shareUs": sheet(""); runProcessing(S.extId); break;
+    case "closeSheet": sheet(""); break;
+    case "backErr": go("errFormat"); break;
+    case "recoverShot": go("recoverShot"); break;
+    case "recoverManual": go("recoverManual"); break;
+    case "shotBoutique": S.bypass=true; ITEMS.boutique.source="screenshot"; runProcessing("boutique"); break;
+    case "manualGo": S.bypass=true; runProcessing("boutique"); setTimeout(()=>{S.manual=true;},0); break;
+    case "pickConflict": S.conflictPick=v; runProcessing("hm"); break;
+    case "openResult": S.item=id; S.origin=null; S.tune=0; go("result"); break;
+    case "saveRoom": {
+      const it=ITEMS[S.item]; const zone=["jeans","chinos","skirt"].includes(it.type)?"lower":it.type==="jacket"?"outer":it.type==="sweater"?"mid":"inner";
+      if(!S.closet.some(c=>c.from===S.item)) S.closet.unshift({id:"n"+Date.now(),from:S.item,type:it.type,color:it.color,name:`${it.brand} ${it.model.split(" ")[0]}`,zone,brand:it.brand,size:matches(S.item)[0].s,paid:null});
+      toast("Saved to your Fitting Room"); break; }
+    case "toShop": toast(`Prototype: this would open ${ITEMS[S.item].shop} with size ${matches(S.item)[0].s} selected`); break;
+    case "filter": S.filter=v; render(); break;
+    case "wear": { const c=S.closet.find(x=>x.id===id); S.outfit[c.zone]=S.outfit[c.zone]===id?null:id; render(); break; }
+    case "saveOutfit": {
+      const o=S.outfit; const hasTop=o.inner||o.mid||o.outer; if(!hasTop||!o.lower){ toast("Add a top and a bottom first"); break; }
+      toast("Outfit saved"); emit("outfit_saved"); break; }
+    case "itemMenu": { const c=S.closet.find(x=>x.id===id); const est=c.paid?Math.round(c.paid*.35/10)*10:null;
+      sheet(`<div class="row"><span class="item-img" style="flex-basis:64px;height:64px">${garm(c.type,c.color)}</span><div><b class="h3">${esc(c.name)}</b><p class="sub" style="font-size:13px">${esc(c.brand)} · size ${esc(c.size)} · ${({inner:"inner layer",mid:"mid layer",outer:"jacket",lower:"lower body"})[c.zone]}</p></div></div>
+        <div class="card col" style="gap:6px"><span class="eyebrow">Sell it in one tap</span>${est?`<p style="font-size:14px">You paid <b class="mono">${c.paid} kr</b>. Similar items sell for about <b class="mono">${est} kr</b>.</p>`:`<p class="sub" style="font-size:14px">Add what you paid to get a price estimate.</p>`}
+        <p class="sub" style="font-size:13px">Brand, size, material and photos are filled in for you.</p></div>
+        <div class="grid2"><button class="btn" data-a="sell" data-v="Sellpy">Sellpy</button><button class="btn" data-a="sell" data-v="Vinted">Vinted</button></div>
+        <button class="btn ghost" data-a="sell" data-v="Tradera">Tradera</button>`); break; }
+    case "sell": sheet(""); toast(`Prototype: listing drafted for ${v}`); break;
+    case "addItem": sheet(`<b class="h3">New item</b><div class="row"><span class="item-img" style="flex-basis:64px;height:64px">${garm("jacket","#3F5B4A")}</span><div><p style="font-size:14px">This looks like a <b>jacket</b>, so it goes under <b>outer layer</b>.</p><p class="sub" style="font-size:13px">Sorted by AI from your photo.</p></div></div>
+        <div class="grid2"><button class="btn accent" data-a="confirmAdd">That's right</button><button class="btn ghost" data-a="closeSheet">Change</button></div>`); break;
+    case "confirmAdd": S.closet.unshift({id:"n"+Date.now(),type:"jacket",color:"#3F5B4A",name:"Green jacket",zone:"outer",brand:"Unknown",size:"M",paid:null}); sheet(""); toast("Added to Jackets"); render(); break;
+    case "openLook": S.look=id; go("look"); break;
+    case "backLook": go("look"); break;
+    case "lookSize": S.origin="styles"; S.item=id; S.tune=0; go("result"); emit(`result:${id}`); break;
+    case "noData": toast("Not enough data on this item yet: try Size Wizard with its link"); break;
+  }
+});
+function next(s){ if(S.returnTo){ S.returnTo=null; go("profile"); } else go(s); }
+
+phone.addEventListener("input",e=>{
+  const f=e.target.dataset.f, h=e.target.dataset.h;
+  if(f==="link"){ S.linkText=e.target.value; const b=$("#checkBtn"); if(b) b.disabled=!S.linkText; return; }
+  if(f){ S.profile[f]=e.target.value; const p=S.profile; const b=$("#basicBtn"); if(b) b.disabled=!(p.name&&p.age&&p.height&&p.weight); return; }
+  if(e.target.id==="tune"){ S.tune=+e.target.value; const list=matches(S.item);
+    $("#sizes").innerHTML=sizesHTML(list); $("#tuneLab").textContent=TUNE[S.tune+2]; $("#whyHead").textContent="Why "+list[0].s;
+    const r=(S.recent||[]).find(x=>x.id===S.item); if(r){ r.size=list[0].s; r.pc=list[0].pc; } }
+});
+phone.addEventListener("change",e=>{
+  const h=e.target.dataset.h; if(!h) return;
+  S.hist[h]=e.target.value;
+  if(h==="brand"){ S.hist.model=""; S.hist.size=""; } if(h==="model") S.hist.size="";
+  render();
+});
+phone.addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ") && e.target.matches('.garm[role="button"]')){ e.preventDefault(); e.target.click(); } });
+
+render(); renderTasks(); renderResults(); log("prototype ready");
+})();
+</script>
+
+</body></html>
